@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERNDEEP — 12 flooded vaults, 4 biomes, 6 route tools, sentries hunt</title>
+<meta name="description" content="A maze game: descend twelve flooded vaults with a lantern whose oil is light and time. Coloured keys, fog map that fills as you go, six route tools, and sentries that patrol, chase, search and corner.">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #04101c;
+    min-height: 100%;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 10px;
+    padding: 14px 10px;
+    box-sizing: border-box;
+  }
+  canvas {
+    width: min(1280px, 98vw);
+    height: auto;
+    aspect-ratio: 1280 / 800;
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 2px #1d435f;
+    background: #06121e;
+    cursor: pointer;
+  }
+  p.controls {
+    margin: 0;
+    color: #8fc3dd;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-align: center;
+    max-width: 1280px;
+  }
+  p.controls b { color: #ffe95e; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="800" aria-label="LANTERNDEEP maze game canvas"></canvas>
+<p class="controls">
+  <b>WASD / Arrows</b> move · <b>Click</b> walk there · <b>Shift</b> sprint · <b>F</b> flare (8 oil, reveals map) ·
+  <b>C</b> chalk · <b>Q</b> rewind · <b>E</b> bridge · <b>Space</b> phase dash · <b>Tab</b> big map ·
+  <b>P</b> pause · <b>R</b> restart · <b>M</b> mute · <b>H</b> help
+</p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
