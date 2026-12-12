@@ -1,4 +1,4 @@
-// Six route tools, each priced in oil, charges or cooldown.
+// Six route tools.
 
 export const TOOL_DEFS = [
   { id: 'chalk', name: 'Chalk', key: 'C', detail: 'Mark this cell. Free, finite.' },
@@ -28,7 +28,7 @@ export function spendLanternOil(run, amount) {
   return true;
 }
 
-// Chalk: mark the current cell so a dead end stops lying to you.
+// Chalk: mark this cell.
 export function useChalkMark(run, tools, cell) {
   const key = `${cell.x},${cell.y}`;
   if (run.chalkMarks.has(key)) return { ok: false, reason: 'already-marked' };
@@ -60,7 +60,7 @@ export function useFlare(run, tools, fog, player, sentries) {
   return { ok: true, revealed, stunned };
 }
 
-// Rewind: the run remembers your recent cells; spend a charge to go back.
+// Rewind to a recent cell.
 export function recordRewindHistory(run, cell, time) {
   const last = run.history[run.history.length - 1];
   if (last && last.x === cell.x && last.y === cell.y) return;

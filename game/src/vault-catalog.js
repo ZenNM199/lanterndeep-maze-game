@@ -1,4 +1,4 @@
-// Catalogue: twelve vaults, four biomes, each teaches a system.
+// Catalogue: twelve vaults, four biomes.
 
 export const KEY_COLORS = {
   brass: { name: 'Brass', main: '#ffb52e', dark: '#8a5a00', glow: '#ffe29a' },
@@ -59,7 +59,7 @@ export const VAULTS = [
   { name: 'Cistern of Bells', biome: 0, width: 17, height: 12, seed: 1202, keys: ['brass', 'tide'], sentries: 1, shards: 4, systems: ['current', 'portal'], oil: 100, intro: 'Two gates, one portal pair, water that argues.' },
   { name: 'The Sunken Choir', biome: 0, width: 19, height: 13, seed: 1203, keys: ['tide', 'brass'], sentries: 2, shards: 5, systems: ['current', 'portal', 'block'], oil: 105, intro: 'Push the block onto the seal switch.' },
   { name: 'Slagwater Crossing', biome: 1, width: 19, height: 13, seed: 2201, keys: ['ember'], sentries: 2, shards: 5, systems: ['lava'], oil: 105, intro: 'Lava vents flare, then rest — cross while they sleep.' },
-  { name: 'Slag Galleries', biome: 1, width: 21, height: 14, seed: 2202, keys: ['ember', 'brass'], sentries: 2, shards: 6, systems: ['lava', 'portal', 'grate'], oil: 110, intro: 'Phase-dash the grate or walk the long slag.' },
+  { name: 'Slag Galleries', biome: 1, width: 21, height: 14, seed: 2202, keys: ['ember', 'brass'], sentries: 2, shards: 6, systems: ['lava', 'portal', 'grate'], oil: 110, intro: 'Phase-dash the grate or take the slag loop.' },
   { name: 'The Crucible Gate', biome: 1, width: 21, height: 14, seed: 1204, keys: ['brass', 'tide', 'ember'], sentries: 3, shards: 6, systems: ['lava', 'portal', 'block', 'cracked'], oil: 115, intro: 'Cracked floors remember your weight.' },
   { name: 'The Frozen Reading Room', biome: 2, width: 23, height: 15, seed: 3201, keys: ['tide'], sentries: 3, shards: 6, systems: ['ice'], oil: 115, intro: 'Ice slides you past your intentions.' },
   { name: 'Stacks of the Pale Index', biome: 2, width: 23, height: 15, seed: 2203, keys: ['brass', 'ember', 'violet'], sentries: 3, shards: 7, systems: ['ice', 'grate', 'block'], oil: 115, intro: 'Three gates. The ice sets the tempo.' },

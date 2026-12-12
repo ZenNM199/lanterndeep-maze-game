@@ -1,9 +1,9 @@
-// Procedural biome art: tiles, walls, gates, keys, exit.
+// Procedural biome art.
 
 import { KEY_COLORS } from './vault-catalog.js';
 import { roundRectPath } from './minimap-fog.js';
 
-// Deterministic per-cell variation so tiles never shimmer between frames.
+// Deterministic per-cell variation.
 export function cellHash(x, y, salt = 0) {
   let h = (x * 374761393 + y * 668265263 + salt * 2246822519) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -60,7 +60,7 @@ export function drawFloorTile(ctx, level, x, y, px, py, size, time, explored) {
   ctx.globalAlpha = 1;
 }
 
-// Thick two-tone walls: dark body, bright cap, soft shadow into the floor.
+// Thick two-tone walls.
 export function drawWallSegment(ctx, palette, x1, y1, x2, y2, size, highContrast) {
   ctx.lineCap = 'round';
   ctx.strokeStyle = palette.wallShadow;
@@ -243,7 +243,7 @@ export function drawKeyItem(ctx, colorName, cx, cy, size, time) {
   ctx.stroke();
   ctx.restore();
   ctx.fillStyle = colors.glow;
-  ctx.font = `700 ${Math.max(10, size * 0.34)}px system-ui, sans-serif`;
+  ctx.font = `700 ${Math.max(9, size * 0.29)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.fillText('KEY', cx, cy + size * 0.52);
 }
@@ -271,8 +271,10 @@ export function drawExitPortal(ctx, px, py, size, time) {
   ctx.fill();
   const labelW = Math.max(44, size * 1.5);
   const labelH = Math.max(17, size * 0.52);
+  const lx = Math.max(18 + labelW / 2, Math.min(898 - labelW / 2, cx));
+  const ly = Math.max(82, py - labelH - size * 0.12);
   ctx.fillStyle = '#ffe95e';
-  roundRectPath(ctx, cx - labelW / 2, py - labelH - size * 0.12, labelW, labelH, 5);
+  roundRectPath(ctx, lx - labelW / 2, ly, labelW, labelH, 5);
   ctx.fill();
   ctx.strokeStyle = '#7a4d00';
   ctx.lineWidth = 2;
@@ -281,7 +283,7 @@ export function drawExitPortal(ctx, px, py, size, time) {
   ctx.font = `900 ${Math.max(13, size * 0.42)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('EXIT', cx, py - labelH / 2 - size * 0.12 + 1);
+  ctx.fillText('EXIT', lx, ly + labelH / 2 + 1);
   ctx.textBaseline = 'alphabetic';
 }
 

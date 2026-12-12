@@ -1,4 +1,4 @@
-// Scene renderer: the maze, drawn big and bright.
+// Scene renderer.
 
 import { cellIndex, isDeadEnd } from './maze-generator.js';
 import { KEY_COLORS } from './vault-catalog.js';
@@ -88,7 +88,7 @@ export function drawMazeScene(ctx, game, time) {
       ctx.stroke();
     }
     ctx.fillStyle = '#ecd9ff';
-    ctx.font = `800 ${Math.max(9, size * 0.3)}px system-ui, sans-serif`;
+    ctx.font = `800 ${Math.max(9, size * 0.26)}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText('DASH', px(x) + size / 2, py(y) + size * 0.58);
   }
@@ -103,7 +103,7 @@ export function drawMazeScene(ctx, game, time) {
     ctx.lineWidth = Math.max(2, size * 0.06);
     ctx.stroke();
     ctx.fillStyle = '#16240c';
-    ctx.font = `900 ${Math.max(10, size * 0.34)}px system-ui, sans-serif`;
+    ctx.font = `900 ${Math.max(9, size * 0.23)}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText('SEAL', sx, sy + size * 0.12);
   }
@@ -261,12 +261,15 @@ function drawSentry(ctx, sentry, cx, cy, size, time, stateInfo) {
   const label = sentry.stunTimer > 0 ? 'STUNNED' : stateInfo.label;
   ctx.font = `900 ${Math.max(10, size * 0.36)}px system-ui, sans-serif`;
   const labelW = ctx.measureText(label).width + 12;
+  const v = LAYOUT.view;
+  const lx = Math.max(v.x + 4, Math.min(v.x + v.w - labelW - 4, cx - labelW / 2));
+  const ly = cy - size * 0.86 < v.y + 110 ? cy + size * 0.52 : cy - size * 0.86;
   ctx.fillStyle = 'rgba(8,12,18,0.88)';
-  roundRectPath(ctx, cx - labelW / 2, cy - size * 0.86, labelW, Math.max(16, size * 0.5), 5);
+  roundRectPath(ctx, lx, ly, labelW, Math.max(16, size * 0.5), 5);
   ctx.fill();
   ctx.fillStyle = stateInfo.color;
   ctx.textAlign = 'center';
-  ctx.fillText(label, cx, cy - size * 0.86 + Math.max(13, size * 0.38));
+  ctx.fillText(label, lx + labelW / 2, ly + Math.max(13, size * 0.38));
 }
 
 function drawPlayerKeeper(ctx, game, cx, cy, size, time) {
@@ -331,7 +334,7 @@ function drawPlayerKeeper(ctx, game, cx, cy, size, time) {
   ctx.restore();
 }
 
-// Edge arrow toward the exit whenever it sits outside the zoomed view.
+// Edge arrow toward an off-view exit.
 function drawExitCompass(ctx, game, origin, size, time) {
   const { level } = game;
   const exitPx = origin.x + (level.exit.x + 0.5) * size;

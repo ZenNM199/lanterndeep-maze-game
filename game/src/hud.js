@@ -1,4 +1,4 @@
-// HUD: scope title bar plus a panel timing and counting the run.
+// HUD: title bar and run panel.
 
 import { LAYOUT, drawKeyBadge } from './renderer.js';
 import { drawMinimap, roundRectPath } from './minimap-fog.js';
@@ -184,7 +184,7 @@ export function drawSidePanel(ctx, game, time) {
     ['Q  Rewind', tools.rewindCharges],
     ['E  Bridge', tools.bridges],
     ['Space  Dash', player.dashCooldown > 0 ? `${player.dashCooldown.toFixed(1)}s` : 'READY'],
-    ['Shift  Sprint', player.sprinting ? 'RUNNING' : 'ready'],
+    ['Shift  Sprint', player.sprinting ? 'RUNNING' : 'READY'],
   ];
   const colW = (w - 8) / 2;
   toolRows.forEach(([label, value], i) => {
@@ -259,7 +259,7 @@ export function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
   return lines;
 }
 
-// Toast message centred over the maze, for pickups and warnings.
+// Toast over the maze.
 export function drawToast(ctx, message, alpha) {
   if (!message || alpha <= 0) return;
   ctx.save();

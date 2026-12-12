@@ -1,4 +1,4 @@
-// Scoring and stars: wrong turns bleed points over par.
+// Scoring and stars.
 
 export function formatClock(seconds) {
   const total = Math.max(0, Math.floor(seconds));
@@ -12,7 +12,7 @@ export function formatClockTenths(seconds) {
   return `${formatClock(seconds)}.${tenths}`;
 }
 
-// Live score while running, so the HUD number moves as you dawdle.
+// Live score while running.
 export function liveRunScore(run, level) {
   const base = 4000;
   const timeCost = Math.floor(run.time * 9);
@@ -24,7 +24,7 @@ export function liveRunScore(run, level) {
   return Math.max(0, Math.round(base - timeCost - stepCost + shardBonus + keyBonus - caughtCost + parBonus));
 }
 
-// Final breakdown shown on the win screen, line by line.
+// Final breakdown for the win screen.
 export function scoreVaultRun(run, level) {
   const lines = [];
   const base = 4000;

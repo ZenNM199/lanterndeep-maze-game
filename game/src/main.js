@@ -1,4 +1,4 @@
-// LANTERNDEEP state machine: twelve vaults, four biomes, six tools.
+// LANTERNDEEP state machine.
 
 import { VAULTS, BIOMES, KEY_COLORS } from './vault-catalog.js';
 import { buildVaultLevel, sentryPatrolPoints } from './level-builder.js';
@@ -604,14 +604,13 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-// Stage a real mid-run state for screenshots: walked route, filled map,
-// tools genuinely spent from the starting belt so every count agrees.
+// Stage a real mid-run state for screenshots; counts genuinely spent.
 function stageShot(kind) {
   game.progress = {
     ...game.progress,
     unlocked: 9,
-    stars: { 0: 3, 1: 3, 2: 2, 3: 2, 4: 3, 5: 2, 6: 2, 7: 1 },
-    bestTime: { 0: 29, 1: 37, 2: 41, 3: 34, 4: 44, 5: 49, 6: 52, 7: 58 },
+    stars: { 0: 3, 1: 3, 2: 3, 3: 2, 4: 3, 5: 2, 6: 2, 7: 1 },
+    bestTime: { 0: 29, 1: 37, 2: 36, 3: 34, 4: 44, 5: 49, 6: 52, 7: 58 },
     feats: { 'first-light': true, 'three-stars': true, 'untouched': true },
   };
   if (kind === 'select') {
@@ -622,7 +621,7 @@ function stageShot(kind) {
   const plan = {
     cover: { vault: 4, share: 0.56, chalk: 5, flares: 1, bridges: 0, rewinds: 0, shards: 2, oil: 62 },
     biome: { vault: 7, share: 0.6, chalk: 8, flares: 3, bridges: 1, rewinds: 1, shards: 3, oil: 48 },
-    win: { vault: 5, share: 0.92, chalk: 7, flares: 2, bridges: 1, rewinds: 0, shards: 4, oil: 64 },
+    win: { vault: 2, share: 0.92, chalk: 7, flares: 2, bridges: 1, rewinds: 0, shards: 4, oil: 56 },
   }[kind] || { vault: 4, share: 0.46, chalk: 5, flares: 1, bridges: 0, rewinds: 0, shards: 2, oil: 62 };
   game.startCampaign(plan.vault);
   const level = game.level;
@@ -651,8 +650,7 @@ function stageShot(kind) {
   level.checkpoint.lit = true;
   game.run.steps = kind === 'win' ? Math.round(level.parSteps * 0.8) : Math.round(walked * 1.3) + 6;
   game.run.time = kind === 'win' ? level.parTime * 0.82 : game.run.steps * 0.64;
-  // Spend the belt for real: chalk via its tool, flares along the route
-  // (8 oil each, map grows), a plank on a nearby hazard, a rewind charge.
+  // Spend the belt for real: chalk, flares, a plank, a rewind.
   for (let i = 0; i < plan.chalk; i += 1) {
     const cell = solution[Math.floor(((i + 1) / (plan.chalk + 1)) * walked)];
     useChalkMark(game.run, game.tools, cell);

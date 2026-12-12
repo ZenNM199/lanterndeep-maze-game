@@ -49,7 +49,7 @@ export function saveProgress(progress) {
   }
 }
 
-// Record a finished campaign vault; returns true when a record improved.
+// Record a finished vault.
 export function recordVaultResult(progress, vaultIndex, result) {
   let improved = false;
   const key = String(vaultIndex);
@@ -70,7 +70,7 @@ export function recordVaultResult(progress, vaultIndex, result) {
 }
 
 export function totalStars(progress) {
-  return Object.values(progress.stars).reduce((sum, n) => sum + n, 0);
+  let s = 0; for (let i = 0; i < 12; i += 1) s += Math.min(3, progress.stars[i] || 0); return s;
 }
 
 export function awardFeat(progress, featId) {

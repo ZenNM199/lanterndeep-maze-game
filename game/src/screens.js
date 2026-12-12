@@ -1,4 +1,4 @@
-// Full screens: title, twelve-vault select, pause, help, win, feats.
+// Screens: title, select, pause, help, win, feats.
 
 import { LAYOUT } from './renderer.js';
 import { BIOMES, VAULTS, FEATS, ENDLESS_SIZES } from './vault-catalog.js';
@@ -16,6 +16,19 @@ function fitFont(ctx, text, maxWidth, startSize, weight) {
     ctx.font = `${weight} ${size}px system-ui, sans-serif`;
   }
   return size;
+}
+
+function drawStars(ctx, stars, x, y, size, center = false) {
+  ctx.font = `900 ${size}px system-ui, sans-serif`;
+  ctx.textAlign = 'left';
+  const w = ctx.measureText('★').width;
+  let sx = center ? x - w * 1.5 : x;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.fillStyle = i < stars ? '#ffe95e' : 'rgba(143,195,221,0.32)';
+    ctx.fillText(i < stars ? '★' : '☆', sx, y);
+    sx += w;
+  }
+  return w * 3;
 }
 
 export function drawButton(ctx, game, x, y, w, h, label, action, options = {}) {
@@ -136,7 +149,12 @@ export function drawSelectScreen(ctx, game, time) {
     wrapText(ctx, vault.intro, x + 14, y + 84, cardW - 28, 18, 2);
     ctx.font = '900 20px system-ui, sans-serif';
     ctx.fillStyle = '#ffe95e';
-    ctx.fillText(locked ? '🔒 LOCKED' : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${current ? '  ▶ NEXT' : ''}`, x + 14, y + cardH - 14);
+    if (locked) ctx.fillText('🔒 LOCKED', x + 14, y + cardH - 14);
+    else {
+      const starW = drawStars(ctx, stars, x + 14, y + cardH - 14, 20);
+      ctx.fillStyle = '#ffe95e';
+      if (current) ctx.fillText('  ▶ NEXT', x + 14 + starW, y + cardH - 14);
+    }
     if (best) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#9fe8ff';
@@ -242,9 +260,7 @@ export function drawWinScreen(ctx, game, time) {
   ctx.fillStyle = '#fff7df';
   ctx.font = '800 24px system-ui, sans-serif';
   ctx.fillText(`${game.level.name} · ${game.level.biome.name}`, LAYOUT.width / 2, 166);
-  ctx.font = '900 54px system-ui, sans-serif';
-  ctx.fillStyle = '#ffe95e';
-  ctx.fillText(`${'★'.repeat(result.stars)}${'☆'.repeat(3 - result.stars)}`, LAYOUT.width / 2, 222);
+  drawStars(ctx, result.stars, LAYOUT.width / 2, 222, 54, true);
   const boxX = 390;
   const boxW = 500;
   let y = 282;
