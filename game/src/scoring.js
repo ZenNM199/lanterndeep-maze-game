@@ -1,5 +1,4 @@
-// Run scoring and star awards. A wrong turn costs something here in plain
-// numbers: every second and step over par bleeds points, shards and leftover
+// Scoring and stars: wrong turns bleed points over par.
 
 export function formatClock(seconds) {
   const total = Math.max(0, Math.floor(seconds));

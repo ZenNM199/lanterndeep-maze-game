@@ -1,5 +1,4 @@
-// Persistent progress in localStorage: unlocked vaults, stars, best times,
-// feats, lifetime statistics and settings. The game must keep running when
+// Progress in localStorage: unlocks, stars, feats, settings.
 
 const STORAGE_KEY = 'lanterndeep-progress-v1';
 

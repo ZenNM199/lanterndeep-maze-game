@@ -1,5 +1,4 @@
-// LANTERNDEEP — twelve flooded vaults, four biomes, six route tools,
-// sentries that hunt. This file owns the game state machine and the chain
+// LANTERNDEEP state machine: twelve vaults, four biomes, six tools.
 
 import { VAULTS, BIOMES, KEY_COLORS } from './vault-catalog.js';
 import { buildVaultLevel, sentryPatrolPoints } from './level-builder.js';
@@ -95,6 +94,7 @@ const game = {
 
   objectiveText() {
     if (!this.level) return 'Descend.';
+    if (this.run && this.run.finished) return 'Vault cleared — wardens stood down';
     for (const gate of this.level.gates.values()) {
       if (gate.open) continue;
       const colorName = KEY_COLORS[gate.color].name;
@@ -223,6 +223,8 @@ const game = {
     }
     this.checkFeats({ finished: true, stars: scored.stars });
     saveProgress(this.progress);
+    for (const sentry of this.sentries) { sentry.state = 'patrol'; sentry.stunTimer = 0; }
+    this.run.anyChase = false;
     this.screen = 'win';
     this.messageTimer = 0;
     this.audio.winFanfare();
@@ -270,7 +272,7 @@ const game = {
         this.progress.stats.flareCellsRevealed += result.revealed;
         this.audio.flare();
         this.particles.burst(this.player.x, this.player.y, 40, '#ffe9a3', 3.4, 1);
-        this.showMessage(`FLARE! Map +${result.revealed} cells${result.stunned ? `, ${result.stunned} sentry stunned` : ''} (−8 oil)`, 2.2);
+        this.showMessage(`FLARE! Map +${result.revealed} cells${result.stunned ? `, ${result.stunned} sentr${result.stunned === 1 ? 'y' : 'ies'} stunned` : ''} (−8 oil)`, 2.2);
         this.checkFeats();
       } else this.showMessage(result.reason === 'oil' ? 'Not enough oil for a flare' : 'No flares left', 1.6);
     } else if (tool === 'rewind') {
@@ -537,7 +539,7 @@ const game = {
     if (route && route.length > 1) {
       this.player.route = route.slice(1);
       this.player.slideDir = null;
-      this.showMessage(`Walking ${route.length - 1} steps — any key takes over`, 1.4);
+      this.showMessage(`Walking ${route.length - 1} step${route.length === 2 ? '' : 's'} — any key takes over`, 1.4);
     } else {
       this.showMessage('No open route there (locked gate?)', 1.6);
     }
@@ -602,34 +604,32 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-// Stage a real mid-run state for screenshots: walked route, filled map.
+// Stage a real mid-run state for screenshots: walked route, filled map,
+// tools genuinely spent from the starting belt so every count agrees.
 function stageShot(kind) {
   game.progress = {
     ...game.progress,
-    unlocked: 12,
-    stars: { 0: 3, 1: 3, 2: 2, 3: 3, 4: 2, 5: 2, 6: 3, 7: 1, 8: 2, 9: 1 },
-    bestTime: { 0: 29, 1: 37, 2: 41, 3: 49, 4: 31, 5: 44, 6: 50, 7: 54, 8: 35, 9: 46 },
+    unlocked: 9,
+    stars: { 0: 3, 1: 3, 2: 2, 3: 2, 4: 3, 5: 2, 6: 2, 7: 1 },
+    bestTime: { 0: 29, 1: 37, 2: 41, 3: 34, 4: 44, 5: 49, 6: 52, 7: 58 },
     feats: { 'first-light': true, 'three-stars': true, 'untouched': true },
   };
   if (kind === 'select') {
-    game.startCampaign(4);
+    game.startCampaign(8);
     game.screen = 'select';
     return;
   }
-  const vaultIndex = kind === 'biome' ? 5 : kind === 'win' ? 3 : 4;
-  game.startCampaign(vaultIndex);
+  const plan = {
+    cover: { vault: 4, share: 0.56, chalk: 5, flares: 1, bridges: 0, rewinds: 0, shards: 2, oil: 62 },
+    biome: { vault: 7, share: 0.6, chalk: 8, flares: 3, bridges: 1, rewinds: 1, shards: 3, oil: 48 },
+    win: { vault: 5, share: 0.92, chalk: 7, flares: 2, bridges: 1, rewinds: 0, shards: 4, oil: 64 },
+  }[kind] || { vault: 4, share: 0.46, chalk: 5, flares: 1, bridges: 0, rewinds: 0, shards: 2, oil: 62 };
+  game.startCampaign(plan.vault);
   const level = game.level;
   const solution = level.solution;
-  const walkShare = kind === 'win' ? 0.92 : 0.46;
-  const walked = Math.max(4, Math.floor(solution.length * walkShare));
-  for (let i = 0; i < walked; i += 1) {
-    game.fog.revealRadius(solution[i].x, solution[i].y, 3.4);
-  }
+  const walked = Math.max(4, Math.floor(solution.length * plan.share));
+  for (let i = 0; i < walked; i += 1) game.fog.revealRadius(solution[i].x, solution[i].y, 3.4);
   const spot = solution[Math.min(solution.length - 2, walked)];
-  game.fog.revealRadius(spot.x, spot.y, 6.5);
-  placePlayerAt(game.player, spot.x, spot.y);
-  game.player.facing = 'east';
-  game.camera.snapTo(game.player.x, game.player.y);
   for (const key of level.keys) {
     const keyIndex = solution.findIndex((c) => c.x === key.x && c.y === key.y);
     if (keyIndex === -1 || keyIndex < walked + 6) {
@@ -646,24 +646,35 @@ function stageShot(kind) {
     if (gateIndex !== -1 && gateIndex < walked) gate.open = true;
   }
   level.shards.forEach((shard, i) => {
-    if (i < 2) {
-      shard.taken = true;
-      game.run.shardsTaken += 1;
-    }
+    if (i < plan.shards) { shard.taken = true; game.run.shardsTaken += 1; }
   });
   level.checkpoint.lit = true;
-  game.run.time = kind === 'win' ? level.parTime * 0.82 : kind === 'biome' ? 41.6 : 28.4;
-  game.run.steps = kind === 'win' ? Math.round(level.parSteps * 0.8) : kind === 'biome' ? 63 : 44;
-  game.run.oil = kind === 'biome' ? 54 : 68;
-  game.run.flaresUsed = 1;
-  game.run.flareTimer = 2.4;
-  game.run.flareX = spot.x;
-  game.run.flareY = spot.y;
-  game.tools.chalk -= 5;
-  game.tools.flares -= 1;
-  for (let i = 6; i < walked; i += 7) {
-    game.run.chalkMarks.add(`${solution[i].x},${solution[i].y}`);
+  game.run.steps = kind === 'win' ? Math.round(level.parSteps * 0.8) : Math.round(walked * 1.3) + 6;
+  game.run.time = kind === 'win' ? level.parTime * 0.82 : game.run.steps * 0.64;
+  // Spend the belt for real: chalk via its tool, flares along the route
+  // (8 oil each, map grows), a plank on a nearby hazard, a rewind charge.
+  for (let i = 0; i < plan.chalk; i += 1) {
+    const cell = solution[Math.floor(((i + 1) / (plan.chalk + 1)) * walked)];
+    useChalkMark(game.run, game.tools, cell);
   }
+  game.run.oil = plan.oil + plan.flares * 8;
+  let flare = null;
+  for (let i = 0; i < plan.flares; i += 1) {
+    const at = solution[Math.min(walked, Math.floor(((i + 1) / plan.flares) * walked))];
+    placePlayerAt(game.player, at.x, at.y);
+    flare = useFlare(game.run, game.tools, game.fog, game.player, game.sentries);
+  }
+  if (plan.bridges > 0) {
+    const near = [...level.hazards.values()]
+      .filter((h) => !h.bridged && h.kind !== 'cracked' && game.fog.isExplored(h.x, h.y))
+      .sort((a, b) => Math.hypot(a.x - spot.x, a.y - spot.y) - Math.hypot(b.x - spot.x, b.y - spot.y))[0];
+    if (near) { near.bridged = true; game.tools.bridges -= 1; game.run.bridgesUsed += 1; }
+  }
+  game.tools.rewindCharges -= plan.rewinds;
+  game.run.rewindsUsed += plan.rewinds;
+  placePlayerAt(game.player, spot.x, spot.y);
+  game.player.facing = 'east';
+  game.camera.snapTo(game.player.x, game.player.y);
   if (game.sentries.length > 0) {
     const sentry = game.sentries[0];
     const behind = solution[Math.max(0, walked - 4)];
@@ -677,18 +688,27 @@ function stageShot(kind) {
     sentry.y = behind.y + 0.5;
     sentry.moveT = 1;
     sentry.state = 'chase';
+    sentry.stunTimer = 0;
     sentry.facingAngle = Math.atan2(game.player.y - sentry.y, game.player.x - sentry.x);
   }
-  game.showMessage(kind === 'biome' ? 'FLARE! Sentry CHASE — gate ahead' : 'Key held — reach the EXIT', 99);
+  const closed = [...level.gates.values()].find((g) => !g.open && game.run.keysHeld.has(g.color));
+  if (kind === 'biome') {
+    game.showMessage(flare && flare.revealed > 0
+      ? `FLARE! Map +${flare.revealed} cells — sentry CHASE`
+      : 'FLARE! Sentry CHASE — ice ahead', 99);
+  } else if (closed) {
+    const name = KEY_COLORS[closed.color].name;
+    game.showMessage(`${name} KEY held — open the ${name} gate`, 99);
+  } else {
+    game.showMessage('All gates open — reach the EXIT', 99);
+  }
   if (kind === 'win') {
-    game.run.shardsTaken = Math.min(level.shards.length, 4);
     game.finishVault();
     game.screen = 'win';
   } else {
     game.screen = 'play';
   }
 }
-
 if (shotMode) {
   stageShot(shotMode);
   document.title = `LANTERNDEEP shot ${shotMode} seed ${shotSeed}`;

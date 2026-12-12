@@ -1,5 +1,4 @@
-// Full screens drawn over the same canvas: title with the quantified scope,
-// the twelve-vault select map across four biomes, pause, help, the win
+// Full screens: title, twelve-vault select, pause, help, win, feats.
 
 import { LAYOUT } from './renderer.js';
 import { BIOMES, VAULTS, FEATS, ENDLESS_SIZES } from './vault-catalog.js';
@@ -68,7 +67,7 @@ export function drawTitleScreen(ctx, game, time) {
     ctx.textAlign = 'left';
     ctx.fillText(`${biome.name} — ${biome.tagline}`, 34, y + 44);
   });
-  drawTopBar(ctx, game, time);
+  drawTopBar(ctx, game, time, true);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff7df';
   ctx.font = '900 76px system-ui, sans-serif';
@@ -78,7 +77,9 @@ export function drawTitleScreen(ctx, game, time) {
   ctx.fillText(SCOPE_LINE, LAYOUT.width / 2, 212);
   ctx.fillStyle = '#cfe9f7';
   ctx.font = '600 20px system-ui, sans-serif';
+  ctx.textAlign = 'left';
   wrapText(ctx, 'You are the lantern keeper descending twelve flooded vaults. Oil is light and time: flares burn it to buy map, wrong turns burn it for nothing, and sentries hunt the glow. Take each coloured key, open its gate, and reach the EXIT before the dark does.', 240, 252, 800, 27, 3);
+  ctx.textAlign = 'center';
   const stars = totalStars(game.progress);
   ctx.fillStyle = '#ffe95e';
   ctx.font = '900 20px system-ui, sans-serif';
@@ -93,7 +94,7 @@ export function drawTitleScreen(ctx, game, time) {
 export function drawSelectScreen(ctx, game, time) {
   ctx.fillStyle = '#07131f';
   ctx.fillRect(0, 0, LAYOUT.width, LAYOUT.height);
-  drawTopBar(ctx, game, time);
+  drawTopBar(ctx, game, time, true);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff7df';
   ctx.font = '900 34px system-ui, sans-serif';
@@ -112,28 +113,30 @@ export function drawSelectScreen(ctx, game, time) {
     const biome = BIOMES[vault.biome];
     const locked = i + 1 > game.progress.unlocked;
     const stars = game.progress.stars[String(i)] || 0;
+    const current = !locked && stars === 0 && i + 1 === game.progress.unlocked;
     const best = game.progress.bestTime[String(i)];
     ctx.fillStyle = locked ? 'rgba(20,28,38,0.95)' : biome.palette.panel;
     roundRectPath(ctx, x, y, cardW, cardH, 13);
     ctx.fill();
-    ctx.strokeStyle = locked ? '#3a4a5a' : biome.palette.accent;
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = locked ? '#3a4a5a' : current ? '#ffe95e' : biome.palette.accent;
+    ctx.lineWidth = current ? 3.6 : 2.4;
     ctx.stroke();
-    ctx.fillStyle = biome.palette.accent;
+    ctx.fillStyle = locked ? '#3a4a5a' : biome.palette.accent;
     ctx.fillRect(x, y, cardW, 8);
     ctx.textAlign = 'left';
     ctx.fillStyle = locked ? '#7d93a6' : '#ffffff';
     fitFont(ctx, `${i + 1}. ${vault.name}`, cardW - 28, 21, '900');
     ctx.fillText(`${i + 1}. ${vault.name}`, x + 14, y + 38);
-    ctx.fillStyle = biome.palette.accentSoft;
-    fitFont(ctx, `${biome.name} · ${vault.width}×${vault.height} · ${vault.sentries} sentries`, cardW - 28, 15, '700');
-    ctx.fillText(`${biome.name} · ${vault.width}×${vault.height} · ${vault.sentries} sentries`, x + 14, y + 62);
-    ctx.fillStyle = '#cfe9f7';
+    ctx.fillStyle = locked ? '#66798c' : biome.palette.accentSoft;
+    const meta = `${biome.name} · ${vault.width}×${vault.height} · ${vault.sentries} sentr${vault.sentries === 1 ? 'y' : 'ies'}`;
+    fitFont(ctx, meta, cardW - 28, 15, '700');
+    ctx.fillText(meta, x + 14, y + 62);
+    ctx.fillStyle = locked ? '#7d93a6' : '#cfe9f7';
     ctx.font = '600 14.5px system-ui, sans-serif';
     wrapText(ctx, vault.intro, x + 14, y + 84, cardW - 28, 18, 2);
     ctx.font = '900 20px system-ui, sans-serif';
     ctx.fillStyle = '#ffe95e';
-    ctx.fillText(locked ? '🔒 LOCKED' : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`, x + 14, y + cardH - 14);
+    ctx.fillText(locked ? '🔒 LOCKED' : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${current ? '  ▶ NEXT' : ''}`, x + 14, y + cardH - 14);
     if (best) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#9fe8ff';
@@ -152,7 +155,7 @@ export function drawSelectScreen(ctx, game, time) {
 
 export function drawEndlessScreen(ctx, game, time) {
   dimBackground(ctx, game, time);
-  drawTopBar(ctx, game, time);
+  drawTopBar(ctx, game, time, true);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff7df';
   ctx.font = '900 44px system-ui, sans-serif';
@@ -168,8 +171,8 @@ export function drawEndlessScreen(ctx, game, time) {
     drawButton(ctx, game, x, 292, 208, 92, `${size.id} · ${size.name}`, () => game.startEndless(size), { primary: i === 1, fontSize: 22 });
     ctx.fillStyle = '#9fe8ff';
     ctx.font = '700 16px system-ui, sans-serif';
-    ctx.fillText(`${size.width}×${size.height} · ${size.sentries} sentries`, x + 104, 416);
-    ctx.fillText(`${size.keys.length} coloured gates`, x + 104, 440);
+    ctx.fillText(`${size.width}×${size.height} · ${size.sentries} sentr${size.sentries === 1 ? 'y' : 'ies'}`, x + 104, 416);
+    ctx.fillText(`${size.keys.length} coloured gate${size.keys.length === 1 ? '' : 's'}`, x + 104, 440);
   });
   BIOMES.forEach((biome, i) => {
     const selected = game.endlessBiome === i;
@@ -196,13 +199,15 @@ export function drawPauseScreen(ctx, game, time) {
 
 export function drawHelpScreen(ctx, game, time) {
   dimBackground(ctx, game, time);
+  if (game.helpReturn !== 'pause') drawTopBar(ctx, game, time, true);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff7df';
   ctx.font = '900 42px system-ui, sans-serif';
-  ctx.fillText('HOW TO KEEP THE LANTERN', LAYOUT.width / 2, 96);
+  ctx.fillText('HOW TO KEEP THE LANTERN', LAYOUT.width / 2, 116);
   ctx.fillStyle = '#cfe9f7';
   ctx.font = '600 18px system-ui, sans-serif';
-  wrapText(ctx, 'Take each coloured key, open its gate, reach the glowing EXIT. Oil burns as you walk and sprint; flares burn 8 oil to reveal the map and stun sentries. Caught costs 18 oil and sends you to the checkpoint. The map fills as you go — chalk marks the lies.', 240, 128, 800, 24, 3);
+  ctx.textAlign = 'left';
+  wrapText(ctx, 'Take each coloured key, open its gate, reach the glowing EXIT. Oil burns as you walk and sprint; flares burn 8 oil to reveal the map and stun sentries. Caught costs 18 oil and sends you to the checkpoint. The map fills as you go — chalk marks the lies.', 240, 146, 800, 24, 3);
   const colX = [210, 680];
   HELP_BINDINGS.forEach(([keys, detail], i) => {
     const col = i % 2;
@@ -268,7 +273,7 @@ export function drawWinScreen(ctx, game, time) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 26px system-ui, sans-serif';
-  ctx.fillText('SCORE', boxX + 26, y + 18);
+  ctx.fillText('FINAL SCORE', boxX + 26, y + 18);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffe95e';
   ctx.fillText(result.total.toLocaleString('en-US'), boxX + boxW - 26, y + 18);
@@ -290,7 +295,7 @@ export function drawWinScreen(ctx, game, time) {
 export function drawFeatsScreen(ctx, game, time) {
   ctx.fillStyle = '#07131f';
   ctx.fillRect(0, 0, LAYOUT.width, LAYOUT.height);
-  drawTopBar(ctx, game, time);
+  drawTopBar(ctx, game, time, true);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff7df';
   ctx.font = '900 34px system-ui, sans-serif';
@@ -308,6 +313,7 @@ export function drawFeatsScreen(ctx, game, time) {
     ctx.strokeStyle = earned ? '#ffb52e' : '#2e4a62';
     ctx.lineWidth = 1.8;
     ctx.stroke();
+    ctx.textAlign = 'left';
     ctx.fillStyle = earned ? '#ffe95e' : '#6d8a9c';
     ctx.font = '900 21px system-ui, sans-serif';
     ctx.fillText(earned ? '★' : '☆', x + 14, y + 32);
@@ -351,5 +357,5 @@ export function drawBigMapScreen(ctx, game, time) {
   });
   ctx.fillStyle = '#cfe9f7';
   ctx.font = '700 18px system-ui, sans-serif';
-  ctx.fillText('White dot: you · Gold ring: EXIT · Coloured dots: locked gates · Red dots: sentries · Tab or click to close', LAYOUT.width / 2, 748);
+  ctx.fillText('White dot: you · Gold ring: EXIT · Coloured dots: locked gates · Red dots: sentries on explored cells · Tab or click to close', LAYOUT.width / 2, 748);
 }

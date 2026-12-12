@@ -1,5 +1,4 @@
-// The six route tools. Each one changes the route you can take, and each one
-// has a price, so the chain locks together: oil is light and time, a flare
+// Six route tools, each priced in oil, charges or cooldown.
 
 export const TOOL_DEFS = [
   { id: 'chalk', name: 'Chalk', key: 'C', detail: 'Mark this cell. Free, finite.' },

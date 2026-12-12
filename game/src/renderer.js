@@ -1,5 +1,4 @@
-// Scene renderer: the maze itself, drawn big and bright. Floors, hazards,
-// chalk, portals, grates, blocks, gates, keys, shards, the glowing labelled
+// Scene renderer: the maze, drawn big and bright.
 
 import { cellIndex, isDeadEnd } from './maze-generator.js';
 import { KEY_COLORS } from './vault-catalog.js';
@@ -44,7 +43,7 @@ export function drawMazeScene(ctx, game, time) {
       const explored = fog.isExplored(x, y);
       drawFloorTile(ctx, level, x, y, px(x), py(y), size, time, explored);
       if (!explored) {
-        ctx.fillStyle = 'rgba(2,6,12,0.62)';
+        ctx.fillStyle = 'rgba(2,6,12,0.47)';
         ctx.fillRect(px(x), py(y), size + 1, size + 1);
       }
     }
@@ -148,7 +147,7 @@ export function drawMazeScene(ctx, game, time) {
     for (let x = 0; x < level.width; x += 1) {
       const mask = level.cells[cellIndex(level.width, x, y)];
       const explored = fog.isExplored(x, y);
-      ctx.globalAlpha = explored ? 1 : 0.34;
+      ctx.globalAlpha = explored ? 1 : 0.52;
       if (mask & 1) drawWallSegment(ctx, palette, px(x), py(y), px(x) + size, py(y), size, settings.highContrast);
       if (mask & 8) drawWallSegment(ctx, palette, px(x), py(y), px(x), py(y) + size, size, settings.highContrast);
       if (y === level.height - 1 && (mask & 4)) drawWallSegment(ctx, palette, px(x), py(y) + size, px(x) + size, py(y) + size, size, settings.highContrast);

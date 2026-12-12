@@ -1,5 +1,4 @@
-// Level construction: carve the maze, then place entrance, exit, coloured
-// keys before their gates, sentry patrols, shards in dead ends, hazards,
+// Level builder: maze, keys before gates, hazards, sentries.
 
 import { createSeededRandom } from './seeded-random.js';
 import {

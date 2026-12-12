@@ -1,5 +1,4 @@
-// Camera for the maze view. By default the whole vault fits the play area,
-// so the maze, the exit and the route read instantly in a screenshot; the
+// Camera: whole vault fits the view; wheel zooms to follow.
 
 export function createCamera(viewRect) {
   return {

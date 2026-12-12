@@ -1,5 +1,4 @@
-// The lantern keeper: smooth cell-to-cell movement with input buffering, so
-// a turn pressed a fraction early still lands, wall bumps that answer at
+// Keeper movement: smooth steps, buffering, bumps, block push.
 
 import { DIRECTIONS, cellIndex } from './maze-generator.js';
 import { isCellPassable } from './pathfinding.js';

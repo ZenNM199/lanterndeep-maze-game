@@ -1,5 +1,4 @@
-// Lightweight particle field in maze-cell coordinates: lantern dust, water
-// and ember motes per biome, flare bursts, capture sparks and the confetti
+// Particles in maze-cell coordinates: motes, bursts, confetti.
 
 export function createParticleField() {
   const particles = [];

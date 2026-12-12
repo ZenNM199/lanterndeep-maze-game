@@ -1,5 +1,4 @@
-// Keyboard and mouse input. Movement keys are held-state (WASD and arrows),
-// tools and screens are discrete presses, the wheel zooms the camera, and a
+// Keyboard/mouse input: held movement, discrete tools.
 
 const MOVE_KEYS = {
   KeyW: 'north', ArrowUp: 'north',

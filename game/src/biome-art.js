@@ -1,5 +1,4 @@
-// Procedural biome art: every tile, wall, gate, key and creature is drawn
-// with canvas paths at render time. No image assets, no borrowed art. Each
+// Procedural biome art: tiles, walls, gates, keys, exit.
 
 import { KEY_COLORS } from './vault-catalog.js';
 import { roundRectPath } from './minimap-fog.js';

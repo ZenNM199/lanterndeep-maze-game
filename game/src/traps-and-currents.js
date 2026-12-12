@@ -1,5 +1,4 @@
-// Hazards with rhythm and telegraphs: flood currents that shove you along,
-// lava vents and thorn beds that flare on a visible cycle, ice that keeps
+// Rhythmic hazards: currents, lava, thorns, ice, cracked floors.
 
 import { canStep, directionByName } from './player-controller.js';
 

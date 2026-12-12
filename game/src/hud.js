@@ -1,17 +1,17 @@
-// Heads-up display: title bar with the scope line, and a right panel that
-// always shows the run being timed and counted — clock, steps, score, oil,
+// HUD: scope title bar plus a panel timing and counting the run.
 
 import { LAYOUT, drawKeyBadge } from './renderer.js';
 import { drawMinimap, roundRectPath } from './minimap-fog.js';
 import { formatClock, formatClockTenths, liveRunScore } from './scoring.js';
-import { KEY_COLORS, vaultLabel } from './vault-catalog.js';
+import { KEY_COLORS, FEATS, vaultLabel } from './vault-catalog.js';
+import { totalStars } from './save-progress.js';
 import { seedCode } from './seeded-random.js';
 import { hazardWarningLabel } from './traps-and-currents.js';
 import { SENTRY_STATES } from './sentry-ai.js';
 
 export const SCOPE_LINE = '12 vaults · 4 biomes · 6 route tools · sentries hunt';
 
-export function drawTopBar(ctx, game, time) {
+export function drawTopBar(ctx, game, time, menu = false) {
   const palette = game.level ? game.level.biome.palette : null;
   ctx.fillStyle = '#07131f';
   ctx.fillRect(0, 0, LAYOUT.width, LAYOUT.topBar.h);
@@ -42,10 +42,16 @@ export function drawTopBar(ctx, game, time) {
   ctx.fillStyle = '#ffd98a';
   ctx.font = '700 17px system-ui, sans-serif';
   ctx.fillText(SCOPE_LINE, 68, 59);
-  if (game.level) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#eaf7ff';
-    ctx.font = '800 20px system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#eaf7ff';
+  ctx.font = '800 20px system-ui, sans-serif';
+  if (menu || !game.level) {
+    const p = game.progress;
+    ctx.fillText(`Campaign ★ ${totalStars(p)}/36 · ${p.unlocked}/12 vaults unlocked`, LAYOUT.width - 18, 32);
+    ctx.fillStyle = '#8fc3dd';
+    ctx.font = '700 15px system-ui, sans-serif';
+    ctx.fillText(`Feats ${Object.keys(p.feats).length}/${FEATS.length} · 4 biomes · next vault ${Math.min(12, p.unlocked)}`, LAYOUT.width - 18, 55);
+  } else {
     const where = game.level.mode === 'campaign'
       ? `${vaultLabel(game.level.vaultIndex)} — ${game.level.name}`
       : `Endless ${game.level.spec.sizeId || ''} — seed ${seedCode(game.level.seed)}`;
@@ -112,8 +118,8 @@ export function drawSidePanel(ctx, game, time) {
   statBox(ctx, x, y, half, 'TIME', formatClockTenths(run.time), palette.accent, `par ${formatClock(level.parTime)}`);
   statBox(ctx, x + half + 10, y, half, 'STEPS', String(run.steps), palette.accent, `par ${level.parSteps}`);
   y += 68;
-  statBox(ctx, x, y, half, 'SCORE', liveRunScore(run, level).toLocaleString('en-US'), '#ffe95e');
-  statBox(ctx, x + half + 10, y, half, 'SHARDS', `${run.shardsTaken}/${level.shards.length}`, '#7df9ff', run.timesCaught ? `caught ${run.timesCaught}x` : 'uncaught');
+  statBox(ctx, x, y, half, run.finished ? 'FINAL SCORE' : 'RUN SCORE', (run.finished && game.lastResult ? game.lastResult.total : liveRunScore(run, level)).toLocaleString('en-US'), '#ffe95e', run.timesCaught ? `caught ${run.timesCaught}x` : 'uncaught');
+  statBox(ctx, x + half + 10, y, half, 'SHARDS', `${run.shardsTaken}/${level.shards.length}`, '#7df9ff', '+350 ea');
   y += 68;
 
   ctx.textAlign = 'left';
@@ -221,8 +227,9 @@ export function drawSidePanel(ctx, game, time) {
   }, { rank: -1, state: 'patrol' });
   const warning = hazardWarningLabel(level, player, time);
   ctx.font = '800 14px system-ui, sans-serif';
-  ctx.fillStyle = SENTRY_STATES[worst.state].color;
-  ctx.fillText(`Sentries: ${SENTRY_STATES[worst.state].label} (${game.sentries.length} wardens)`, x, y + 14);
+  ctx.fillStyle = run.finished ? '#b8ff5e' : SENTRY_STATES[worst.state].color;
+  const n = game.sentries.length;
+  ctx.fillText(run.finished ? 'Wardens stood down ✓' : `Sentries: ${SENTRY_STATES[worst.state].label} (${n} warden${n === 1 ? '' : 's'})`, x, y + 14);
   if (warning) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffb52e';

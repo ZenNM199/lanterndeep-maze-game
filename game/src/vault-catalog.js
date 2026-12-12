@@ -1,5 +1,4 @@
-// The campaign catalogue: twelve flooded vaults in four biomes. Each biome
-// teaches one new system, then the last vault of the set combines them, so
+// Catalogue: twelve vaults, four biomes, each teaches a system.
 
 export const KEY_COLORS = {
   brass: { name: 'Brass', main: '#ffb52e', dark: '#8a5a00', glow: '#ffe29a' },
@@ -59,15 +58,15 @@ export const VAULTS = [
   { name: 'The Drowned Stair', biome: 0, width: 15, height: 11, seed: 1201, keys: ['brass'], sentries: 1, shards: 3, systems: ['current'], oil: 100, intro: 'Take the Brass key. Ride no current twice.' },
   { name: 'Cistern of Bells', biome: 0, width: 17, height: 12, seed: 1202, keys: ['brass', 'tide'], sentries: 1, shards: 4, systems: ['current', 'portal'], oil: 100, intro: 'Two gates, one portal pair, water that argues.' },
   { name: 'The Sunken Choir', biome: 0, width: 19, height: 13, seed: 1203, keys: ['tide', 'brass'], sentries: 2, shards: 5, systems: ['current', 'portal', 'block'], oil: 105, intro: 'Push the block onto the seal switch.' },
-  { name: 'The First Crucible Gate', biome: 1, width: 21, height: 14, seed: 1204, keys: ['brass', 'tide', 'ember'], sentries: 2, shards: 6, systems: ['lava', 'portal', 'block', 'cracked'], oil: 110, intro: 'Cracked floors remember your weight.' },
-  { name: 'Slagwater Crossing', biome: 1, width: 19, height: 13, seed: 2201, keys: ['ember'], sentries: 2, shards: 5, systems: ['lava'], oil: 105, intro: 'Vents flare, then rest. Cross on the rest.' },
+  { name: 'Slagwater Crossing', biome: 1, width: 19, height: 13, seed: 2201, keys: ['ember'], sentries: 2, shards: 5, systems: ['lava'], oil: 105, intro: 'Lava vents flare, then rest — cross while they sleep.' },
   { name: 'Slag Galleries', biome: 1, width: 21, height: 14, seed: 2202, keys: ['ember', 'brass'], sentries: 2, shards: 6, systems: ['lava', 'portal', 'grate'], oil: 110, intro: 'Phase-dash the grate or walk the long slag.' },
+  { name: 'The Crucible Gate', biome: 1, width: 21, height: 14, seed: 1204, keys: ['brass', 'tide', 'ember'], sentries: 3, shards: 6, systems: ['lava', 'portal', 'block', 'cracked'], oil: 115, intro: 'Cracked floors remember your weight.' },
+  { name: 'The Frozen Reading Room', biome: 2, width: 23, height: 15, seed: 3201, keys: ['tide'], sentries: 3, shards: 6, systems: ['ice'], oil: 115, intro: 'Ice slides you past your intentions.' },
   { name: 'Stacks of the Pale Index', biome: 2, width: 23, height: 15, seed: 2203, keys: ['brass', 'ember', 'violet'], sentries: 3, shards: 7, systems: ['ice', 'grate', 'block'], oil: 115, intro: 'Three gates. The ice sets the tempo.' },
   { name: 'The White Vault', biome: 2, width: 25, height: 16, seed: 2204, keys: ['ember', 'violet', 'tide'], sentries: 3, shards: 8, systems: ['ice', 'portal', 'grate', 'cracked'], oil: 120, intro: 'Every archive trick, one cold heartbeat.' },
-  { name: 'The Frozen Reading Room', biome: 2, width: 21, height: 14, seed: 3201, keys: ['tide'], sentries: 2, shards: 6, systems: ['ice'], oil: 110, intro: 'Ice slides you past your intentions.' },
-  { name: 'The Glasshouse Maze', biome: 3, width: 23, height: 15, seed: 3202, keys: ['tide', 'violet'], sentries: 3, shards: 7, systems: ['thorn', 'portal'], oil: 115, intro: 'Glass, thorns, and a portal that lies.' },
-  { name: 'The Thorn Arcade', biome: 3, width: 25, height: 16, seed: 3203, keys: ['violet', 'tide', 'brass'], sentries: 3, shards: 8, systems: ['thorn', 'grate', 'block'], oil: 120, intro: 'Thorns rise on a rhythm. Keep moving.' },
-  { name: 'The Lanterndeep Throne', biome: 3, width: 27, height: 17, seed: 4201, keys: ['brass', 'ember', 'violet'], sentries: 4, shards: 10, systems: ['thorn', 'portal', 'grate', 'block', 'cracked'], oil: 130, intro: 'Thorns, portals, grates: the whole deep.' },
+  { name: 'The Glasshouse Maze', biome: 3, width: 25, height: 16, seed: 3202, keys: ['tide', 'violet'], sentries: 3, shards: 8, systems: ['thorn', 'portal'], oil: 120, intro: 'Glass, thorns, and a portal shortcut.' },
+  { name: 'The Thorn Arcade', biome: 3, width: 27, height: 17, seed: 3203, keys: ['violet', 'tide', 'brass'], sentries: 4, shards: 8, systems: ['thorn', 'grate', 'block'], oil: 125, intro: 'Thorns rise on a rhythm. Keep moving.' },
+  { name: 'The Lanterndeep Throne', biome: 3, width: 29, height: 18, seed: 4201, keys: ['brass', 'ember', 'violet'], sentries: 5, shards: 10, systems: ['thorn', 'portal', 'grate', 'block', 'cracked'], oil: 135, intro: 'Thorns, portals, grates: the whole deep.' },
 ];
 
 export const ENDLESS_SIZES = [

@@ -1,5 +1,4 @@
-// Original WebAudio synthesis: no audio files, no network. Footsteps, keys,
-// gates, flares, captures, a win fanfare and a low ambient drone whose root
+// WebAudio synth: steps, keys, gates, flares, drone, fanfare.
 
 const BIOME_ROOTS = [110, 98, 130.81, 146.83]; // A2, G2, C3, D3
 

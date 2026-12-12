@@ -1,5 +1,4 @@
-// Route finding over a live vault: click-to-walk for the player, pursuit
-// routes for sentries, and the solvability proof the build runs over all
+// Pathfinding: click-to-walk, sentry routes, solvability proof.
 
 import { cellIndex, openNeighbours } from './maze-generator.js';
 

@@ -1,5 +1,4 @@
-// Seeded randomness for LANTERNDEEP. Every vault, endless run and screenshot
-// staging derives from an integer seed so a run can be replayed, shared and
+// Seeded RNG: every vault and endless run replays from a seed.
 
 // Hash any string or number into a 32-bit unsigned seed.
 export function hashSeed(value) {

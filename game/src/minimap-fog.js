@@ -1,5 +1,4 @@
-// Fog-of-war minimap: the map fills as you go. Explored cells stay drawn
-// forever, the player's lantern reveals a small radius for free, and a flare
+// Fog minimap: explored cells stay drawn; flares reveal more.
 
 import { cellIndex } from './maze-generator.js';
 import { KEY_COLORS } from './vault-catalog.js';
@@ -102,7 +101,7 @@ export function drawMinimap(ctx, level, fog, player, rect, options = {}) {
   };
 
   for (const gate of level.gates.values()) {
-    if (!gate.open) mark(gate.x, gate.y, KEY_COLORS[gate.color].main, Math.max(3, cellW * 0.34));
+    if (!gate.open && fog.isExplored(gate.x, gate.y)) mark(gate.x, gate.y, KEY_COLORS[gate.color].main, Math.max(3, cellW * 0.34));
   }
   for (const key of level.keys) {
     if (!key.taken && fog.isExplored(key.x, key.y)) {
@@ -120,7 +119,9 @@ export function drawMinimap(ctx, level, fog, player, rect, options = {}) {
   mark(level.exit.x, level.exit.y, '#ffe95e', Math.max(3.4, cellW * 0.36));
   if (options.showSentries) {
     for (const sentry of options.sentries || []) {
-      mark(Math.floor(sentry.x), Math.floor(sentry.y), '#ff4d6d', Math.max(2.8, cellW * 0.3));
+      const sx = Math.floor(sentry.x);
+      const sy = Math.floor(sentry.y);
+      if (fog.isExplored(sx, sy)) mark(sx, sy, '#ff4d6d', Math.max(2.8, cellW * 0.3));
     }
   }
   const playerPx = rect.x + player.x * cellW;

@@ -1,5 +1,4 @@
-// Sentry wardens with four named states, shown in the HUD and above each
-// sentry: PATROL between junctions, CHASE when the lantern is seen, SEARCH
+// Sentry wardens: PATROL, CHASE, SEARCH and CORNER states.
 
 import { findRoute, hasLineOfSight } from './pathfinding.js';
 import { isDeadEnd, cellIndex } from './maze-generator.js';

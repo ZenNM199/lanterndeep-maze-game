@@ -1,5 +1,4 @@
-// Maze carving for LANTERNDEEP. A vault is a grid of cells; each cell stores
-// a wall bitmask (N=1, E=2, S=4, W=8). The generator carves a spanning tree
+// Maze carving: wall-bitmask cells, spanning tree plus loops.
 
 export const WALL_NORTH = 1;
 export const WALL_EAST = 2;
